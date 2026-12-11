@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: forgejo-runner
+  namespace: chasugfen-forge
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-runner-data
+  namespace: chasugfen-forge
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo-runner
+  namespace: chasugfen-forge
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: forgejo-runner
+  template:
+    metadata:
+      labels:
+        app: forgejo-runner
+    spec:
+      enableServiceLinks: false
+      serviceAccountName: forgejo-runner
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Registers once: skipped while /data/.runner exists. The token is generated with
+        #   kubectl -n chasugfen-forge exec deploy/forgejo -- forgejo actions generate-runner-token
+        # then stored with
+        #   kubectl -n chasugfen-forge create secret generic forgejo-runner-token --from-literal=token=<token>
+        - name: register
+          image: code.forgejo.org/forgejo/runner:12.13.3
+          workingDir: /data
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              [ -f .runner ] && exit 0
+              forgejo-runner register --no-interactive \
+                --instance http://forgejo.chasugfen-forge.svc:3000 \
+                --token "$RUNNER_TOKEN" \
+                --name chasugfen-runner \
+                --labels host:host
+          env:
+            - name: HOME
+              value: /data
+            - name: RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: forgejo-runner-token
+                  key: token
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: runner
+          image: code.forgejo.org/forgejo/runner:12.13.3
+          workingDir: /data
+          command: ["forgejo-runner", "daemon"]
+          env:
+            - name: HOME
+              value: /data
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: forgejo-runner-data
