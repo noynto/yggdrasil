@@ -4,8 +4,6 @@ resources:
   - eosa
   - home-automation
   - vaultwarden
-  - n8n
   - worthfold
-  - registry
   - chasugfen-forge
   - chasugfen-vygn

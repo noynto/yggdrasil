@@ -52,7 +52,7 @@ Every `Namespace` declared here carries `kustomize.toolkit.fluxcd.io/prune: disa
 ### App conventions
 
 - **Apps with their own repository** (eosa, worthfold): `gitrepository.yaml` + `flux-kustomization.yaml` (nested Flux Kustomization). The namespace must be declared in only one place.
-- **Apps with manifests in this repository** (home-automation, vaultwarden, n8n): plain manifests in the app directory.
+- **Apps with manifests in this repository** (home-automation, vaultwarden): plain manifests in the app directory.
 
 ## Apps
 
@@ -61,9 +61,7 @@ Every `Namespace` declared here carries `kustomize.toolkit.fluxcd.io/prune: disa
 | [eosa](https://github.com/noynto/eosa) | 1.72.0 | https://eosa.me |
 | Home Assistant (+ Mosquitto, Zigbee2MQTT) | 2026.12.2 | https://homeassistant.noynto.me |
 | Vaultwarden | 1.37.2 | https://vault.noynto.me |
-| n8n (+ Postgres 18, llama.cpp with LFM2.5-8B-A1B for local AI agents) | 2.41.6 | https://n8n.noynto.me |
 | [worthfold](https://github.com/noynto/worthfold) (+ Postgres 17) | 1.11.0 | https://worthfold.noynto.me |
-| [Distribution](https://distribution.github.io/distribution/) (registre d'images) | 3.1.4 | https://registry.noynto.me |
 
 The eosa administration runs on a separate server (since 1.24.0), served at https://admin.eosa.me through its own Ingress, protected by the application login and an nginx rate limit. From inside the cluster, the Service is `eosa-admin:18080`.
 
