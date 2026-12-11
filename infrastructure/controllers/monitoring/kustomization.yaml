@@ -12,3 +12,4 @@ resources:
   - grafana-certificate.yaml
   - grafana-ingress.yaml
   - grafana-dashboard-node.yaml
+  - grafana-dashboard-observability.yaml
