@@ -6,3 +6,4 @@ resources:
   - vaultwarden
   - n8n
   - worthfold
+  - registry
