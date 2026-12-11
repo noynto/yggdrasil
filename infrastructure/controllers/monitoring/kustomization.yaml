@@ -4,7 +4,10 @@ resources:
   - namespace.yaml
   - helmrepositories.yaml
   - prometheus-helmrelease.yaml
-  - alloy-helmrelease.yaml
+  - loki-helmrelease.yaml
+  - tempo-helmrelease.yaml
+  - otel-collector-helmrelease.yaml
+  - otel-agent-helmrelease.yaml
   - grafana-helmrelease.yaml
   - grafana-certificate.yaml
   - grafana-ingress.yaml

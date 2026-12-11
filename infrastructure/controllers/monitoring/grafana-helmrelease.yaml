@@ -8,10 +8,10 @@ spec:
   chart:
     spec:
       chart: grafana
-      version: ">=10.0.0 <11.0.0"
+      version: ">=15.0.0 <16.0.0"
       sourceRef:
         kind: HelmRepository
-        name: grafana
+        name: grafana-community
         namespace: flux-system
       interval: 12h
   install:
@@ -35,6 +35,22 @@ spec:
             url: http://prometheus-server.monitoring.svc.cluster.local
             access: proxy
             isDefault: true
+          - name: Loki
+            uid: loki
+            type: loki
+            url: http://loki.monitoring.svc.cluster.local:3100
+            access: proxy
+          - name: Tempo
+            uid: tempo
+            type: tempo
+            url: http://tempo.monitoring.svc.cluster.local:3200
+            access: proxy
+            jsonData:
+              tracesToLogsV2:
+                datasourceUid: loki
+                filterByTraceID: true
+              serviceMap:
+                datasourceUid: prometheus
     sidecar:
       dashboards:
         enabled: true
