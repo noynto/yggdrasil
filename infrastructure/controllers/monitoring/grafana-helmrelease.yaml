@@ -22,6 +22,15 @@ spec:
     remediation:
       retries: 3
   values:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 192Mi
+      limits:
+        memory: 512Mi
+    # Soft limit so the Go runtime returns memory before the container limit.
+    env:
+      GOMEMLIMIT: 400MiB
     persistence:
       enabled: true
       size: 1Gi
@@ -52,6 +61,12 @@ spec:
               serviceMap:
                 datasourceUid: prometheus
     sidecar:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 48Mi
+        limits:
+          memory: 160Mi
       dashboards:
         enabled: true
         label: grafana_dashboard
