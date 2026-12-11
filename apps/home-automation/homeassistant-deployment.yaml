@@ -5,6 +5,12 @@ metadata:
   namespace: home-automation
 spec:
   replicas: 1
+  # Un seul pod à la fois : deux instances ne doivent pas partager /config.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: homeassistant
@@ -15,7 +21,7 @@ spec:
     spec:
       containers:
         - name: homeassistant
-          image: ghcr.io/home-assistant/home-assistant:2026.8.2
+          image: ghcr.io/home-assistant/home-assistant:2026.9.4
           env:
             - name: TZ
               value: Europe/Paris
@@ -24,17 +30,22 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+          # Laisse jusqu'à 10 min au démarrage (migrations après montée de version).
+          startupProbe:
+            httpGet:
+              path: /manifest.json
+              port: 8123
+            periodSeconds: 10
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /manifest.json
               port: 8123
-            initialDelaySeconds: 30
             periodSeconds: 15
           livenessProbe:
             httpGet:
               path: /manifest.json
               port: 8123
-            initialDelaySeconds: 60
             periodSeconds: 30
       volumes:
         - name: config
