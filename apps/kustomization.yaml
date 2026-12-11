@@ -8,4 +8,5 @@ resources:
   - worthfold
   - registry
   - chasugfen-forge
+  - chasugfen-ci
   - chasugfen-vygn
