@@ -6,6 +6,5 @@ resources:
   - postgres-init.yaml
   - postgres.yaml
   - forgejo.yaml
-  - runner.yaml
   - certificate.yaml
   - ingress.yaml

@@ -2,13 +2,13 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: forgejo-runner
-  namespace: chasugfen-forge
+  namespace: chasugfen-ci
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: forgejo-runner-data
-  namespace: chasugfen-forge
+  namespace: chasugfen-ci
 spec:
   accessModes:
     - ReadWriteOnce
@@ -20,7 +20,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: forgejo-runner
-  namespace: chasugfen-forge
+  namespace: chasugfen-ci
 spec:
   replicas: 1
   strategy:
@@ -46,7 +46,7 @@ spec:
         # Registers once: skipped while /data/.runner exists. The token is generated with
         #   kubectl -n chasugfen-forge exec deploy/forgejo -- forgejo actions generate-runner-token
         # then stored with
-        #   kubectl -n chasugfen-forge create secret generic forgejo-runner-token --from-literal=token=<token>
+        #   kubectl -n chasugfen-ci create secret generic forgejo-runner-token --from-literal=token=<token>
         - name: register
           image: code.forgejo.org/forgejo/runner:12.13.3
           workingDir: /data
