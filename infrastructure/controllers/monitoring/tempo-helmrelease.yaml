@@ -1,0 +1,39 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tempo
+  namespace: monitoring
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: tempo
+      version: ">=3.2.0 <4.0.0"
+      sourceRef:
+        kind: HelmRepository
+        name: grafana-community
+        namespace: flux-system
+      interval: 12h
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  # Storage only: a single binary on a local volume. Traces are pushed by the
+  # OpenTelemetry Collector (OTLP) and read by Grafana.
+  values:
+    fullnameOverride: tempo
+    tempo:
+      retention: 72h
+      reportingEnabled: false
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+    persistence:
+      enabled: true
+      size: 5Gi

@@ -26,8 +26,30 @@ spec:
       enabled: false
     kube-state-metrics:
       enabled: false
+    # One exporter per node, limited to what the node dashboard reads.
+    # It is scraped by the OpenTelemetry Collector.
     prometheus-node-exporter:
-      enabled: false
+      enabled: true
+      extraArgs:
+        - --collector.disable-defaults
+        - --collector.cpu
+        - --collector.cpufreq
+        - --collector.diskstats
+        - --collector.filesystem
+        - --collector.hwmon
+        - --collector.loadavg
+        - --collector.meminfo
+        - --collector.netdev
+        - --collector.stat
+        - --collector.thermal_zone
+      # Prevents Prometheus from scraping it as well, which would duplicate every series.
+      prometheusScrape: false
+      resources:
+        requests:
+          cpu: 10m
+          memory: 24Mi
+        limits:
+          memory: 64Mi
     prometheus-pushgateway:
       enabled: false
     server:
@@ -38,3 +60,30 @@ spec:
       persistentVolume:
         enabled: true
         size: 10Gi
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+    # Storage only: the OpenTelemetry Collector scrapes the node exporters and
+    # writes here. Prometheus only scrapes itself.
+    scrapeConfigs:
+      kubernetes-api-servers:
+        enabled: false
+      kubernetes-nodes:
+        enabled: false
+      kubernetes-nodes-cadvisor:
+        enabled: false
+      kubernetes-service-endpoints:
+        enabled: false
+      kubernetes-service-endpoints-slow:
+        enabled: false
+      prometheus-pushgateway:
+        enabled: false
+      kubernetes-services:
+        enabled: false
+      kubernetes-pods:
+        enabled: false
+      kubernetes-pods-slow:
+        enabled: false
