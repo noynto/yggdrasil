@@ -1,0 +1,15 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: vygn
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: https://git.chasugfen.noynto.me/noynto/vygn.git
+  ref:
+    tag: v0.1.0
+  # The repository is private. Created manually (token with read:repository only):
+  #   kubectl -n flux-system create secret generic chasugfen-forge-credentials \
+  #     --from-literal=username=<account> --from-literal=password=<token>
+  secretRef:
+    name: chasugfen-forge-credentials

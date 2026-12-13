@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vygn
+  namespace: chasugfen-vygn
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - vygn.chasugfen.noynto.me
+      secretName: vygn-tls
+  rules:
+    - host: vygn.chasugfen.noynto.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vygn
+                port:
+                  number: 80
