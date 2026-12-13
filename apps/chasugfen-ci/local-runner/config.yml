@@ -1,0 +1,9 @@
+# Only the values that differ from the defaults (forgejo-runner generate-config).
+runner:
+  capacity: 2
+  labels:
+    - docker:docker://code.forgejo.org/oci/node:22-bookworm
+container:
+  # Mounts the daemon's socket in job containers so a job can run "docker build".
+  # Set to "-" to keep jobs away from the daemon.
+  docker_host: automount
