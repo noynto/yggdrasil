@@ -4,4 +4,3 @@ resources:
   - namespace.yaml
   - quota.yaml
   - networkpolicy.yaml
-  - runner-rbac.yaml

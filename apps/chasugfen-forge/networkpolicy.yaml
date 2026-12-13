@@ -31,28 +31,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-runner-to-forgejo
-  namespace: chasugfen-forge
-spec:
-  podSelector:
-    matchLabels:
-      app: forgejo
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: chasugfen-ci
-          podSelector:
-            matchLabels:
-              app: forgejo-runner
-      ports:
-        - port: 3000
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
   name: allow-forgejo-to-postgres
   namespace: chasugfen-forge
 spec:

@@ -1,0 +1,94 @@
+# Forgejo runner for git.chasugfen.noynto.me, run from a workstation.
+# Not a Kubernetes manifest (and not named *.yaml on purpose): Flux and validate.sh ignore it.
+#
+#   cp .env.example .env        # then set RUNNER_TOKEN
+#   docker compose up -d
+#
+# The token comes from:
+#   kubectl -n chasugfen-forge exec deploy/forgejo -- forgejo actions generate-runner-token
+#
+# To register again (new labels, new name): docker compose down -v && docker compose up -d
+# then delete the old runner in Forgejo (Administration > Actions > Runners).
+
+name: chasugfen-runner
+
+services:
+  # Named volumes are created root-owned; the runner runs as 1000.
+  init-perms:
+    image: code.forgejo.org/forgejo/runner:12.13.3
+    user: "0:0"
+    entrypoint: ["chown", "-R", "1000:1000", "/data"]
+    volumes:
+      - runner-data:/data
+    restart: "no"
+
+  # Registers once: skipped while /data/.runner exists.
+  register:
+    image: code.forgejo.org/forgejo/runner:12.13.3
+    user: "1000:1000"
+    working_dir: /data
+    environment:
+      HOME: /data
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN in .env}
+      RUNNER_NAME: ${RUNNER_NAME:-pc-runner}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu
+        [ -f .runner ] && exit 0
+        forgejo-runner register --no-interactive \
+          --instance https://git.chasugfen.noynto.me \
+          --token "$$RUNNER_TOKEN" \
+          --name "$$RUNNER_NAME" \
+          --labels docker:docker://code.forgejo.org/oci/node:22-bookworm
+    volumes:
+      - runner-data:/data
+    depends_on:
+      init-perms:
+        condition: service_completed_successfully
+    restart: "no"
+
+  # PRIVILEGED: root on this machine. It only sees its own images and containers,
+  # never the host's Docker. The socket is shared with the runner through a volume.
+  # The first argument must stay "dockerd": it keeps the image entrypoint from adding
+  # an unauthenticated tcp://0.0.0.0:2375 listener.
+  dind:
+    image: code.forgejo.org/oci/docker:29-dind
+    privileged: true
+    command:
+      - dockerd
+      - --host=unix:///var/run/docker.sock
+      - --group=1000
+    volumes:
+      - docker-socket:/var/run
+      - docker-data:/var/lib/docker
+    healthcheck:
+      test: ["CMD", "docker", "-H", "unix:///var/run/docker.sock", "info"]
+      interval: 10s
+      start_period: 10s
+    restart: unless-stopped
+
+  runner:
+    image: code.forgejo.org/forgejo/runner:12.13.3
+    user: "1000:1000"
+    working_dir: /data
+    command: ["forgejo-runner", "daemon", "--config", "/config/config.yml"]
+    environment:
+      HOME: /data
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      - runner-data:/data
+      - docker-socket:/var/run
+      - ./config.yml:/config/config.yml:ro
+    depends_on:
+      register:
+        condition: service_completed_successfully
+      dind:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  runner-data:
+  docker-socket:
+  docker-data:
