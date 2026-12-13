@@ -1,4 +1,24 @@
 apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forgejo-runner-config
+  namespace: chasugfen-ci
+data:
+  # Only the values that differ from the defaults (forgejo-runner generate-config).
+  config.yml: |
+    runner:
+      capacity: 2
+      # Declared to Forgejo at startup. If they do not show up in the admin UI, delete
+      # /data/.runner and the old runner in Forgejo, then restart the pod to register again.
+      labels:
+        - host:host
+        - docker:docker://code.forgejo.org/oci/node:22-bookworm
+    container:
+      # Mounts the daemon's socket in job containers so a job can run "docker build".
+      # Set to "-" to keep jobs away from the daemon.
+      docker_host: automount
+---
+apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: forgejo-runner
@@ -60,7 +80,7 @@ spec:
                 --instance http://forgejo.chasugfen-forge.svc:3000 \
                 --token "$RUNNER_TOKEN" \
                 --name chasugfen-runner \
-                --labels host:host
+                --labels host:host,docker:docker://code.forgejo.org/oci/node:22-bookworm
           env:
             - name: HOME
               value: /data
@@ -81,26 +101,75 @@ spec:
         - name: runner
           image: code.forgejo.org/forgejo/runner:12.13.3
           workingDir: /data
-          command: ["forgejo-runner", "daemon"]
+          command: ["forgejo-runner", "daemon", "--config", "/config/config.yml"]
           env:
             - name: HOME
               value: /data
+            - name: DOCKER_HOST
+              value: unix:///var/run/docker.sock
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: docker-socket
+              mountPath: /var/run
           resources:
             requests:
               cpu: 100m
               memory: 256Mi
             limits:
-              cpu: "2"
-              memory: 2Gi
+              cpu: "1"
+              memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
                 - ALL
+        # Docker daemon the runner starts job containers on. PRIVILEGED: root on the node,
+        # so anything that can run a workflow here can escape the pod.
+        # The first argument must stay "dockerd": it keeps the image entrypoint from adding
+        # an unauthenticated tcp://0.0.0.0:2375 listener. The socket is shared with the runner
+        # through an emptyDir, and its group is the runner's gid.
+        - name: dind
+          image: code.forgejo.org/oci/docker:29-dind
+          args:
+            - dockerd
+            - --host=unix:///var/run/docker.sock
+            - --group=1000
+          volumeMounts:
+            - name: docker-socket
+              mountPath: /var/run
+            - name: docker-data
+              mountPath: /var/lib/docker
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "4"
+              memory: 4Gi
+          securityContext:
+            privileged: true
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+          readinessProbe:
+            exec:
+              command: ["docker", "-H", "unix:///var/run/docker.sock", "info"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: forgejo-runner-data
+        - name: config
+          configMap:
+            name: forgejo-runner-config
+        - name: docker-socket
+          emptyDir: {}
+        # Images and layers: lost on restart, pulled again on demand.
+        - name: docker-data
+          emptyDir:
+            sizeLimit: 20Gi
