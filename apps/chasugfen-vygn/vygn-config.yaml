@@ -1,0 +1,11 @@
+# Settings of the application (kubernetes/config.yaml.example in the vygn repository). Nothing secret here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vygn-config
+  namespace: chasugfen-vygn
+data:
+  VYGN_ALLOWED_HOSTS: vygn.chasugfen.noynto.me
+  VYGN_SECURE_COOKIES: "1"
+  # One proxy in front of the application: the ingress.
+  VYGN_PROXY_HOPS: "1"

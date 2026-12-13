@@ -1,0 +1,22 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: vygn-app
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./kubernetes
+  prune: true
+  targetNamespace: chasugfen-vygn
+  sourceRef:
+    kind: GitRepository
+    name: vygn
+  dependsOn:
+    - name: infrastructure-controllers
+    - name: infrastructure-configs
+  wait: true
+  timeout: 5m
+  # Same version as the GitRepository tag: the release workflow publishes git.chasugfen.noynto.me/noynto/vygn:<version>.
+  images:
+    - name: git.chasugfen.noynto.me/noynto/vygn
+      newTag: 0.1.0

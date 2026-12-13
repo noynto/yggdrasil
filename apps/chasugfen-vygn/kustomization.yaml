@@ -4,3 +4,8 @@ resources:
   - namespace.yaml
   - quota.yaml
   - networkpolicy.yaml
+  - vygn-config.yaml
+  - certificate.yaml
+  - ingress.yaml
+  - gitrepository.yaml
+  - flux-kustomization.yaml
