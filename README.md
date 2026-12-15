@@ -58,7 +58,7 @@ Every `Namespace` declared here carries `kustomize.toolkit.fluxcd.io/prune: disa
 
 | App | Version | URL |
 |---|---|---|
-| [eosa](https://github.com/noynto/eosa) | 1.72.0 | https://eosa.me |
+| [eosa](https://github.com/noynto/eosa) | 1.73.0 | https://eosa.me |
 | Home Assistant (+ Mosquitto, Zigbee2MQTT) | 2026.12.2 | https://homeassistant.noynto.me |
 | Vaultwarden | 1.37.2 | https://vault.noynto.me |
 | [worthfold](https://github.com/noynto/worthfold) (+ Postgres 17) | 1.11.0 | https://worthfold.noynto.me |
