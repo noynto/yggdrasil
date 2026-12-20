@@ -19,7 +19,7 @@ spec:
   # Same version as the GitRepository tag: the release workflow publishes git.chasugfen.noynto.me/noynto/vygn:<version>.
   images:
     - name: git.chasugfen.noynto.me/noynto/vygn
-      newTag: 0.1.0
+      newTag: 0.1.1
   # The Service named "vygn" injects VYGN_PORT=tcp://<ip>:80 into the pods, which overrides the
   # application's own VYGN_PORT setting and stops it at startup. Remove these patches once the
   # vygn repository sets enableServiceLinks: false itself (Deployment and CronJob).
