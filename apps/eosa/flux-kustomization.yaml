@@ -18,7 +18,7 @@ spec:
   timeout: 5m
   images:
     - name: ghcr.io/noynto/eosa
-      newTag: 2.1.0
+      newTag: 2.2.0
   patches:
     # Migrations can rename tables (2.0.0, V33): stop the old pod before starting the new one.
     - patch: |
