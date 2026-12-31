@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: zigbee2mqtt
-          image: koenkk/zigbee2mqtt:2.1.3
+          image: koenkk/zigbee2mqtt:2.14.4
           env:
             - name: ZIGBEE2MQTT_CONFIG_MQTT_SERVER
               value: mqtt://mosquitto:1883
